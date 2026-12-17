@@ -39,23 +39,16 @@ class Globe {
   }
 
   createGlobeMaterial() {
-    const texture = loader.load('null')
-    console.log(texture)
-
-    const shaderMaterial = new THREE.ShaderMaterial({
-      uniforms: {texture: { value:  texture }},
+    // The archive has no base-map image. Use a black texel under the glow.
+    const texture = new THREE.DataTexture(new Uint8Array([0, 0, 0, 255]), 1, 1, THREE.RGBAFormat);
+    texture.needsUpdate = true;
+    return new THREE.ShaderMaterial({
+      uniforms: {texture: {value: texture}},
       vertexShader: shaders.globe.vertexShader,
       fragmentShader: shaders.globe.fragmentShader,
       blending: THREE.AdditiveBlending,
       transparent: true,
-    })
-
-    const normalMaterial = new THREE.MeshBasicMaterial({
-      blending: THREE.AdditiveBlending,
-      transparent: true,
-    })
-
-    return shaderMaterial;
+    });
   }
 
   createGlobeAtmosphere() {

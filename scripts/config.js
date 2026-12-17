@@ -13,7 +13,7 @@ const config = {
 		globeScale: 1
 	},
 	rotation: {
-		globe: 0.001
+		globe: 0.15 // radians per second
 	},
 	colors: {
 		globeDotColor: 'rgb(203, 168, 0)',

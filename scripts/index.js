@@ -1,36 +1,11 @@
-const app = new App({ setup, animate, preload });
+const app = new App({ setup, animate });
 
-window.onload = app.init;
-window.onresize = app.handleResize;
+window.addEventListener('load', app.init);
+window.addEventListener('resize', app.handleResize);
 
-const loader = new THREE.TextureLoader();
-const controls = {}
-const data = {}
-
-
-async function preload() {
-  try {
-    // const gridUrl = '../assets/data/grid.json';
-    // const gridRes = await fetch(gridUrl);
-    // const grid = await gridRes.json();
-    // data.grid = grid;
-
-    // const countryUrl = '../assets/data/countries.json';
-    // const countryRes = await fetch(countryUrl);
-    // const countries = await countryRes.json();
-    // data.countries = countries;
-
-    // const connectionsUrl = '../assets/data/connections.json';
-    // const connectionsRes = await fetch(connectionsUrl);
-    // const connections = await connectionsRes.json();
-    // data.connections = getCountries(connections, countries);    
-
-    return true;
-  } catch(error) {
-    console.log(error);
-  }
-}
-
+// Populated by the three data scripts before the load event.
+const controls = {};
+const data = {};
 
 function setup(app) {
   const controllers = [];
@@ -42,22 +17,22 @@ function setup(app) {
     controllers.push(colorFolder.addColor(config.colors, 'globeMarkerGlow'))
     controllers.push(colorFolder.addColor(config.colors, 'globeLines'))
     controllers.push(colorFolder.addColor(config.colors, 'globeLinesDots'))
-    
+
     const sizeFolder = gui.addFolder('Sizes')
     controllers.push(sizeFolder.add(config.sizes, 'globeDotSize', 1, 5))
     controllers.push(sizeFolder.add(config.scale, 'globeScale', 0.1, 1))
-    
+
     const displayFolder = gui.addFolder('Display');
     controllers.push(displayFolder.add(config.display, 'map'))
     controllers.push(displayFolder.add(config.display, 'points'))
     controllers.push(displayFolder.add(config.display, 'markers'))
     controllers.push(displayFolder.add(config.display, 'markerLabel'))
     controllers.push(displayFolder.add(config.display, 'markerPoint'))
-    
+
     const animationsFolder = gui.addFolder('Animations');
     controllers.push(animationsFolder.add(animations, 'rotateGlobe'))
 
-    
+
     sizeFolder.open();
   });
 
@@ -92,7 +67,7 @@ function setup(app) {
 }
 
 
-function animate(app) {
+function animate(app, elapsedSeconds) {
   if(controls.changed) {
     if(elements.globePoints) {
       elements.globePoints.material.size = config.sizes.globeDotSize;
@@ -101,8 +76,8 @@ function animate(app) {
 
     if(elements.globe) {
       elements.globe.scale.set(
-        config.scale.globeScale, 
-        config.scale.globeScale, 
+        config.scale.globeScale,
+        config.scale.globeScale,
         config.scale.globeScale
       );
     }
@@ -152,7 +127,6 @@ function animate(app) {
   }
 
   if(animations.rotateGlobe) {
-    groups.globe.rotation.y -= 0.0025;
+    groups.globe.rotation.y -= config.rotation.globe * elapsedSeconds;
   }
 }
-

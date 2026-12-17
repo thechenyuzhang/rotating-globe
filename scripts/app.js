@@ -18,7 +18,7 @@ class App {
     }
 
     this.render();
-    this.update();
+    requestAnimationFrame(this.update);
   }
 
   initScene = () => {
@@ -35,7 +35,7 @@ class App {
   }
 
   initCamera = () => {
-    this.ratio = window.innerWidth / window.innerHeight;
+    this.ratio = window.innerWidth / Math.max(window.innerHeight, 1);
     this.camera = new THREE.PerspectiveCamera(60, this.ratio, 0.1, 10000);
     this.camera.lookAt(this.scene.position);
     this.camera.position.set(0, 15, 30);
@@ -59,8 +59,11 @@ class App {
     document.body.appendChild(this.renderer.domElement);
   }
 
-  update = () => {
-    this.animate(this);
+  update = (timestamp) => {
+    const elapsed = timestamp - (this.previousFrame ?? timestamp);
+    this.previousFrame = timestamp;
+    // Do not catch up an entire idle tab interval on the first visible frame.
+    this.animate(this, Math.min(Math.max(elapsed, 0), 100) / 1000);
     this.stats.update();
     this.controls.update();
     this.renderer.render(this.scene, this.camera);
@@ -73,7 +76,8 @@ class App {
   }
 
   handleResize = () => {
-    this.camera.aspect = window.innerWidth / window.innerHeight;
+    if (!this.camera || !this.renderer || !window.innerHeight) return;
+    this.camera.aspect = window.innerWidth / Math.max(window.innerHeight, 1);
     this.camera.updateProjectionMatrix();
     this.renderer.setSize(window.innerWidth, window.innerHeight);
   }
